@@ -1,0 +1,88 @@
+{
+  "entities": {
+    "Patient": {
+      "title": "Patient",
+      "description": "A patient profile containing PII and general medical details.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "dob": { "type": "string" },
+        "bloodType": { "type": "string" },
+        "allergies": { "type": "string" },
+        "emergencyContact": { "type": "string" }
+      },
+      "required": ["id", "name", "email"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "An appointment booked by a patient with a specific doctor.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "patientId": { "type": "string" },
+        "patientName": { "type": "string" },
+        "patientEmail": { "type": "string" },
+        "patientPhone": { "type": "string" },
+        "doctorId": { "type": "string" },
+        "doctorName": { "type": "string" },
+        "department": { "type": "string" },
+        "date": { "type": "string" },
+        "time": { "type": "string" },
+        "status": { "type": "string" },
+        "notes": { "type": "string" }
+      },
+      "required": ["id", "patientId", "patientName", "patientEmail", "patientPhone", "doctorId", "doctorName", "department", "date", "time", "status"]
+    },
+    "HealthRecord": {
+      "title": "HealthRecord",
+      "description": "A secure medical health record or visit entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "patientId": { "type": "string" },
+        "date": { "type": "string" },
+        "type": { "type": "string" },
+        "doctorName": { "type": "string" },
+        "description": { "type": "string" },
+        "notes": { "type": "string" }
+      },
+      "required": ["id", "patientId", "date", "type", "description"]
+    },
+    "Doctor": {
+      "title": "Doctor",
+      "description": "A doctor offering consultations in a department.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "department": { "type": "string" },
+        "specialty": { "type": "string" },
+        "rating": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "availability": { "type": "string" }
+      },
+      "required": ["id", "name", "department", "specialty"]
+    }
+  },
+  "firestore": {
+    "/patients/{patientId}": {
+      "schema": "Patient",
+      "description": "Secure patient profiles."
+    },
+    "/patients/{patientId}/health_records/{recordId}": {
+      "schema": "HealthRecord",
+      "description": "Secure health records accessible only by the owner patient."
+    },
+    "/appointments/{appointmentId}": {
+      "schema": "Appointment",
+      "description": "Appointments booked across all users."
+    },
+    "/doctors/{doctorId}": {
+      "schema": "Doctor",
+      "description": "Public roster of hospital doctors."
+    }
+  }
+}

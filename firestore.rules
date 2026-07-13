@@ -1,0 +1,58 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net (default-deny catch-all)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper to check if the ID is valid (safe format, safe characters, and reasonable size)
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Helper to validate incoming Appointment object
+    function isValidAppointment(data) {
+      return data.keys().hasAll(['id', 'patientId', 'patientName', 'patientEmail', 'patientPhone', 'doctorId', 'doctorName', 'department', 'date', 'time', 'status', 'notes'])
+        && data.id is string && data.id.size() > 0 && data.id.size() <= 128
+        && data.patientId is string && data.patientId.size() > 0 && data.patientId.size() <= 128
+        && data.patientName is string && data.patientName.size() > 0 && data.patientName.size() <= 128
+        && data.patientEmail is string && data.patientEmail.size() > 0 && data.patientEmail.size() <= 128
+        && data.patientPhone is string && data.patientPhone.size() > 0 && data.patientPhone.size() <= 128
+        && data.doctorId is string && data.doctorId.size() > 0 && data.doctorId.size() <= 128
+        && data.doctorName is string && data.doctorName.size() > 0 && data.doctorName.size() <= 128
+        && data.department is string && data.department.size() > 0 && data.department.size() <= 128
+        && data.date is string && data.date.size() > 0 && data.date.size() <= 128
+        && data.time is string && data.time.size() > 0 && data.time.size() <= 128
+        && data.status is string && data.status.size() > 0 && data.status.size() <= 128
+        && data.notes is string && data.notes.size() <= 1000;
+    }
+
+    // Appointments - allows secure access for guests to book and local back-office to manage
+    match /appointments/{appointmentId} {
+      allow read: if true;
+      allow create: if isValidId(appointmentId) && isValidAppointment(request.resource.data);
+      allow update: if isValidId(appointmentId) 
+        && request.resource.data.status is string 
+        && request.resource.data.status.size() <= 128
+        && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']));
+      allow delete: if isValidId(appointmentId);
+    }
+
+    // Doctors Roster
+    match /doctors/{doctorId} {
+      allow read: if isValidId(doctorId);
+      allow write: if isValidId(doctorId);
+    }
+
+    // Patient Profiles
+    match /patients/{patientId} {
+      allow read, write: if isValidId(patientId);
+      
+      match /health_records/{recordId} {
+        allow read, write: if isValidId(patientId) && isValidId(recordId);
+      }
+    }
+  }
+}

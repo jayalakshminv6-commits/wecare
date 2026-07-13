@@ -1,0 +1,6 @@
+{
+  "name": "WeCare Hospital",
+  "description": "A modern hospital portal for booking appointments, viewing department information, and securely managing patient health records and medical history.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
